@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard — Farm Made Traceability</title>
+    <meta name="description" content="Central inward receiving station admin dashboard">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .tab-bar {
+            display: flex;
+            gap: 0;
+            border-bottom: 1px solid var(--border);
+            background: var(--bg-panel);
+        }
+
+        .tab-btn {
+            padding: 12px 24px;
+            font-size: 0.857rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.15s;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .tab-btn:hover {
+            color: var(--text-primary);
+        }
+
+        .tab-btn.active {
+            color: var(--accent);
+            border-bottom-color: var(--accent);
+            font-weight: 600;
+        }
+
+        .tab-panel {
+            display: none;
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+
+        .station-card {
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .map-placeholder {
+            width: 100%;
+            height: 280px;
+            background: #e8ebe4;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .map-placeholder img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .map-dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: var(--danger);
+            border: 3px solid #fff;
+            box-shadow: 0 0 0 2px var(--danger), var(--shadow-md);
+            position: absolute;
+        }
+
+        .map-dot-pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                box-shadow: 0 0 0 2px var(--danger), 0 0 0 4px rgba(192, 58, 58, 0.3);
+            }
+
+            50% {
+                box-shadow: 0 0 0 2px var(--danger), 0 0 0 10px rgba(192, 58, 58, 0);
+            }
+        }
+
+        .farm-map-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        .farm-map-card {
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .farm-map-header {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border-light);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .farm-map-header h3 {
+            font-size: 0.857rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .farm-map-body {
+            height: 160px;
+            background: linear-gradient(135deg, #e8ebe4 0%, #d4dbc8 100%);
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .farm-map-body::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: url("data:image/svg+xml,%3Csvg width='60' height='60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 30h60M30 0v60' stroke='%23c8cfba' stroke-width='0.5' fill='none'/%3E%3C/svg%3E");
+            opacity: 0.5;
+        }
+
+        .farm-map-body .map-dot {
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .farm-map-footer {
+            padding: 10px 16px;
+            font-size: 0.714rem;
+            color: var(--text-muted);
+            border-top: 1px solid var(--border-light);
+        }
+
+        .scan-log {
+            display: flex;
+            gap: 12px;
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--border-light);
+            align-items: flex-start;
+            transition: background 0.1s;
+        }
+
+        .scan-log:hover {
+            background: var(--bg-panel-hover);
+        }
+
+        .scan-log:last-child {
+            border-bottom: none;
+        }
+
+        .scan-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-top: 5px;
+            flex-shrink: 0;
+        }
+
+        .scan-dot.success {
+            background: var(--accent);
+        }
+
+        .scan-dot.warning {
+            background: var(--warning);
+        }
+
+        .scan-dot.info {
+            background: var(--info);
+        }
+
+        .detail-drawer {
+            position: fixed;
+            top: 0;
+            right: -520px;
+            width: 520px;
+            height: 100vh;
+            background: var(--bg-panel);
+            border-left: 1px solid var(--border);
+            box-shadow: -4px 0 24px rgba(0, 0, 0, 0.08);
+            z-index: 60;
+            overflow-y: auto;
+            transition: right 0.25s ease;
+        }
+
+        .detail-drawer.open {
+            right: 0;
+        }
+
+        .detail-drawer-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            background: var(--bg-panel);
+            z-index: 5;
+        }
+
+        .detail-drawer-body {
+            padding: 24px;
+        }
+
+        .drawer-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.15);
+            z-index: 55;
+            display: none;
+        }
+
+        .drawer-overlay.open {
+            display: block;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-brand" style="text-align:center; padding:16px 12px;">
+            <img src="logo.png" alt="Farm Made Foods"
+                style="width:180px; height:auto; margin:0 auto 10px; display:block;">
+            <h1 style="font-size:0.857rem; line-height:1.3; letter-spacing:0.04em;">FARM MADE</h1>
+            <span>Internal Traceability</span>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="sidebar-section-label">Operations</div>
+            <a href="receive.html" class="active">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zm0 9.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zm9.75-9.75A2.25 2.25 0 0115.75 3.75H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zm0 9.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25a2.25 2.25 0 01-2.25-2.25v-2.25z" />
+                </svg>
+                Inward Receive
+            </a>
+
+            <div class="sidebar-section-label">Management</div>
+            <a href="farm-management.html">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M12 9v6m3-3H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                Farm Management
+            </a>
+            <div class="sidebar-section-label">Account</div>
+            <a href="login.html">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
+                </svg>
+                Logout
+            </a>
+        </nav>
+        <div
+            style="padding:12px 20px; border-top:1px solid var(--border); font-size:0.714rem; color:var(--text-muted);">
+            v1.0.0 &middot; Internal Use Only
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <header class="topbar">
+            <span class="topbar-title">Admin Dashboard</span>
+            <div class="topbar-right">
+                <span class="topbar-farm" style="background:var(--info-subtle); color:var(--info);">ADMIN</span>
+                <span class="topbar-meta">18 Feb 2026, 13:05</span>
+                <div class="topbar-avatar" style="background:var(--info);">AD</div>
+            </div>
+        </header>
+
+        <!-- KPI Cards -->
+        <div class="page-container" style="padding-bottom:0;">
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <div class="kpi-card-label">Received Today</div>
+                    <div class="kpi-card-value">24</div>
+                    <div class="kpi-card-sub">shipments confirmed</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-card-label">Crack Egg Count</div>
+                    <div class="kpi-card-value" style="color:var(--danger);">1,620</div>
+                    <div class="kpi-card-sub">across all farms today</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-card-label">Total Eggs Received</div>
+                    <div class="kpi-card-value">1,28,460</div>
+                    <div class="kpi-card-sub">today across 9 farms</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-card-label">Dispatched</div>
+                    <div class="kpi-card-value" style="color:var(--primary);">3</div>
+                    <div class="kpi-card-sub">pending arrival</div>
+                </div>
+            </div>
+
+            <!-- Tabs -->
+            <div class="tab-bar" style="margin-left:0; padding-left:28px;">
+                <button class="tab-btn active" onclick="switchTab('shipments')">All Inward Shipments</button>
+                <button class="tab-btn" onclick="switchTab('scanlog')">Scan History Log</button>
+            </div>
+
+            <!-- Tab 1: Shipments Table -->
+            <div class="tab-panel active" id="tab-shipments">
+                <div class="page-container" style="padding-top:20px;">
+                    <div class="data-table-wrapper">
+                        <div class="data-table-header">
+                            <h2>Inward Shipment Register</h2>
+                            <div style="display:flex; gap:8px;">
+                                <button class="btn btn-secondary btn-sm" id="exportAllBtn">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                        stroke="currentColor" style="width:14px;height:14px;stroke-width:2;">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+                                    </svg>
+                                    Export to Excel
+                                </button>
+                            </div>
+                        </div>
+                        <table class="data-table" id="inwardTable">
+                            <thead>
+                                <tr>
+                                    <th>Shipment ID</th>
+                                    <th>Farm</th>
+                                    <th>Date</th>
+                                    <th>Total Eggs</th>
+                                    <th>Driver</th>
+                                    <th>Vehicle</th>
+                                    <th>Scanned At</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="text-primary-col">SHP-20260218-001</td>
+                                    <td>FARM MADE F1</td>
+                                    <td>18 Feb 2026</td>
+                                    <td>6,420</td>
+                                    <td>Rajan Kumar</td>
+                                    <td>TN 09 AB 1234</td>
+                                    <td>09:45 AM</td>
+                                    <td><span class="badge badge-success">Received</span></td>
+                                    <td><button class="btn btn-ghost btn-sm"
+                                            onclick="confirmReceipt(this)">Detail</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="text-primary-col">SHP-20260218-002</td>
+                                    <td>FARM MADE F2</td>
+                                    <td>18 Feb 2026</td>
+                                    <td>4,380</td>
+                                    <td>Suresh M.</td>
+                                    <td>TN 39 CD 5678</td>
+                                    <td>10:12 AM</td>
+                                    <td><span class="badge badge-success">Received</span></td>
+                                    <td><button class="btn btn-ghost btn-sm"
+                                            onclick="confirmReceipt(this)">Detail</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="text-primary-col">SHP-20260218-003</td>
+                                    <td>FARM MADE F3</td>
+                                    <td>18 Feb 2026</td>
+                                    <td>8,100</td>
+                                    <td>Prakash D.</td>
+                                    <td>TN 47 EF 9012</td>
+                                    <td>10:35 AM</td>
+                                    <td><span class="badge badge-success">Received</span></td>
+                                    <td><button class="btn btn-ghost btn-sm"
+                                            onclick="confirmReceipt(this)">Detail</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="text-primary-col">SHP-20260218-004</td>
+                                    <td>FARM MADE F4</td>
+                                    <td>18 Feb 2026</td>
+                                    <td>3,950</td>
+                                    <td>Arun K.</td>
+                                    <td>TN 09 GH 3456</td>
+                                    <td>11:08 AM</td>
+                                    <td><span class="badge badge-success">Received</span></td>
+                                    <td><button class="btn btn-ghost btn-sm"
+                                            onclick="confirmReceipt(this)">Detail</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="text-primary-col">SHP-20260218-005</td>
+                                    <td>FARM MADE F5</td>
+                                    <td>18 Feb 2026</td>
+                                    <td>5,620</td>
+                                    <td>Venkatesh R.</td>
+                                    <td>TN 38 IJ 7890</td>
+                                    <td>—</td>
+                                    <td><span class="badge badge-info">Dispatched</span></td>
+                                    <td><button class="btn btn-primary btn-sm"
+                                            onclick="openScanModal('SHP-20260218-005', this)">Scan</button> <a
+                                            href="admin-timeline.html?id=SHP-20260218-005&farm=FARM%20MADE%20F5"
+                                            class="btn btn-ghost btn-sm" style="text-decoration:none;">View Details</a>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="text-primary-col">SHP-20260218-006</td>
+                                    <td>FARM MADE F6</td>
+                                    <td>18 Feb 2026</td>
+                                    <td>7,210</td>
+                                    <td>Murugan S.</td>
+                                    <td>TN 09 KL 2345</td>
+                                    <td>—</td>
+                                    <td><span class="badge badge-info">Dispatched</span></td>
+                                    <td><button class="btn btn-primary btn-sm"
+                                            onclick="openScanModal('SHP-20260218-006', this)">Scan</button> <a
+                                            href="admin-timeline.html?id=SHP-20260218-006&farm=FARM%20MADE%20F6"
+                                            class="btn btn-ghost btn-sm" style="text-decoration:none;">View Details</a>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="text-primary-col">SHP-20260218-007</td>
+                                    <td>FARM MADE F7</td>
+                                    <td>18 Feb 2026</td>
+                                    <td>2,880</td>
+                                    <td>Karthik V.</td>
+                                    <td>TN 47 MN 6789</td>
+                                    <td>—</td>
+                                    <td><span class="badge badge-info">Dispatched</span></td>
+                                    <td><button class="btn btn-primary btn-sm"
+                                            onclick="openScanModal('SHP-20260218-007', this)">Scan</button> <a
+                                            href="admin-timeline.html?id=SHP-20260218-007&farm=FARM%20MADE%20F7"
+                                            class="btn btn-ghost btn-sm" style="text-decoration:none;">View Details</a>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="text-primary-col">SHP-20260218-008</td>
+                                    <td>FARM MADE F8</td>
+                                    <td>18 Feb 2026</td>
+                                    <td>9,300</td>
+                                    <td>Balaji T.</td>
+                                    <td>TN 09 OP 0123</td>
+                                    <td>12:22 PM</td>
+                                    <td><span class="badge badge-success">Received</span></td>
+                                    <td><button class="btn btn-ghost btn-sm"
+                                            onclick="confirmReceipt(this)">Detail</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="text-primary-col">SHP-20260218-009</td>
+                                    <td>FARM MADE F9</td>
+                                    <td>18 Feb 2026</td>
+                                    <td>4,750</td>
+                                    <td>Sathish N.</td>
+                                    <td>TN 38 QR 4567</td>
+                                    <td>—</td>
+                                    <td><span class="badge badge-info">Dispatched</span></td>
+                                    <td><button class="btn btn-primary btn-sm"
+                                            onclick="openScanModal('SHP-20260218-009', this)">Scan</button> <a
+                                            href="admin-timeline.html?id=SHP-20260218-009&farm=FARM%20MADE%20F9"
+                                            class="btn btn-ghost btn-sm" style="text-decoration:none;">View Details</a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 2: Scan History -->
+            <div class="tab-panel" id="tab-scanlog">
+                <div class="page-container" style="padding-top:20px;">
+                    <div class="data-table-wrapper">
+                        <div class="data-table-header">
+                            <h2>Real-Time Scan Activity Log</h2>
+                            <span style="font-size:0.75rem; color:var(--text-muted);">Auto-refreshing every 30s</span>
+                        </div>
+                        <div>
+                            <div class="scan-log">
+                                <div class="scan-dot success"></div>
+                                <div style="flex:1;">
+                                    <div style="display:flex; justify-content:space-between; margin-bottom:2px;">
+                                        <span
+                                            style="font-size:0.857rem; font-weight:600; color:var(--text-primary);">SHP-20260218-008
+                                            — FARM MADE F8</span>
+                                        <span style="font-size:0.75rem; color:var(--text-muted);">12:22 PM</span>
+                                    </div>
+                                    <div style="font-size:0.785rem; color:var(--text-secondary);">QR scanned
+                                        successfully.
+                                        9,300 eggs verified. Receipt confirmed by operator. Vehicle: TN 09 OP 0123,
+                                        Driver:
+                                        Balaji T.</div>
+                                    <div style="margin-top:6px; display:flex; gap:6px;">
+                                        <span class="badge badge-success">Verified</span>
+                                        <span style="font-size:0.685rem; color:var(--text-muted);">Scan ID:
+                                            SCN-08-2026021812220</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="scan-log">
+                                <div class="scan-dot success"></div>
+                                <div style="flex:1;">
+                                    <div style="display:flex; justify-content:space-between; margin-bottom:2px;">
+                                        <span
+                                            style="font-size:0.857rem; font-weight:600; color:var(--text-primary);">SHP-20260218-004
+                                            — FARM MADE F4</span>
+                                        <span style="font-size:0.75rem; color:var(--text-muted);">11:08 AM</span>
+                                    </div>
+                                    <div style="font-size:0.785rem; color:var(--text-secondary);">QR scanned. 3,950 eggs
+                                        verified. No discrepancies. Vehicle: TN 09 GH 3456, Driver: Arun K.</div>
+                                    <div style="margin-top:6px; display:flex; gap:6px;">
+                                        <span class="badge badge-success">Verified</span>
+                                        <span style="font-size:0.685rem; color:var(--text-muted);">Scan ID:
+                                            SCN-04-2026021811080</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="scan-log">
+                                <div class="scan-dot success"></div>
+                                <div style="flex:1;">
+                                    <div style="display:flex; justify-content:space-between; margin-bottom:2px;">
+                                        <span
+                                            style="font-size:0.857rem; font-weight:600; color:var(--text-primary);">SHP-20260218-003
+                                            — FARM MADE F3</span>
+                                        <span style="font-size:0.75rem; color:var(--text-muted);">10:35 AM</span>
+                                    </div>
+                                    <div style="font-size:0.785rem; color:var(--text-secondary);">QR scanned. 8,100 eggs
+                                        verified. All counts match. Vehicle: TN 47 EF 9012, Driver: Prakash D.</div>
+                                    <div style="margin-top:6px; display:flex; gap:6px;">
+                                        <span class="badge badge-success">Verified</span>
+                                        <span style="font-size:0.685rem; color:var(--text-muted);">Scan ID:
+                                            SCN-03-2026021810350</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="scan-log">
+                                <div class="scan-dot success"></div>
+                                <div style="flex:1;">
+                                    <div style="display:flex; justify-content:space-between; margin-bottom:2px;">
+                                        <span
+                                            style="font-size:0.857rem; font-weight:600; color:var(--text-primary);">SHP-20260218-002
+                                            — FARM MADE F2</span>
+                                        <span style="font-size:0.75rem; color:var(--text-muted);">10:12 AM</span>
+                                    </div>
+                                    <div style="font-size:0.785rem; color:var(--text-secondary);">QR scanned. 4,380 eggs
+                                        counted. Receipt confirmed. Vehicle: TN 39 CD 5678, Driver: Suresh M.</div>
+                                    <div style="margin-top:6px; display:flex; gap:6px;">
+                                        <span class="badge badge-success">Verified</span>
+                                        <span style="font-size:0.685rem; color:var(--text-muted);">Scan ID:
+                                            SCN-02-2026021810120</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="scan-log">
+                                <div class="scan-dot success"></div>
+                                <div style="flex:1;">
+                                    <div style="display:flex; justify-content:space-between; margin-bottom:2px;">
+                                        <span
+                                            style="font-size:0.857rem; font-weight:600; color:var(--text-primary);">SHP-20260218-001
+                                            — FARM MADE F1</span>
+                                        <span style="font-size:0.75rem; color:var(--text-muted);">09:45 AM</span>
+                                    </div>
+                                    <div style="font-size:0.785rem; color:var(--text-secondary);">QR scanned. 6,420 eggs
+                                        verified. All categories matched dispatch counts. Vehicle: TN 09 AB 1234,
+                                        Driver:
+                                        Rajan Kumar.</div>
+                                    <div style="margin-top:6px; display:flex; gap:6px;">
+                                        <span class="badge badge-success">Verified</span>
+                                        <span style="font-size:0.685rem; color:var(--text-muted);">Scan ID:
+                                            SCN-01-2026021809450</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="scan-log">
+                                <div class="scan-dot warning"></div>
+                                <div style="flex:1;">
+                                    <div style="display:flex; justify-content:space-between; margin-bottom:2px;">
+                                        <span
+                                            style="font-size:0.857rem; font-weight:600; color:var(--text-primary);">SHP-20260218-009
+                                            — FARM MADE F9</span>
+                                        <span style="font-size:0.75rem; color:var(--text-muted);">09:15 AM</span>
+                                    </div>
+                                    <div style="font-size:0.785rem; color:var(--text-secondary);">QR scanned at farm
+                                        gate.
+                                        Shipment dispatched with 4,750 eggs. Awaiting arrival at central station.
+                                        Vehicle: TN 38 QR 4567.</div>
+                                    <div style="margin-top:6px; display:flex; gap:6px;">
+                                        <span class="badge badge-info">Dispatched</span>
+                                        <span style="font-size:0.685rem; color:var(--text-muted);">Scan ID:
+                                            SCN-09-2026021809150</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Timeline Drawer -->
+    <div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
+    <div class="detail-drawer" id="detailDrawer">
+        <div class="detail-drawer-header">
+            <div>
+                <div style="font-family:'DM Sans',sans-serif; font-size:1rem; font-weight:700; color:var(--text-primary);"
+                    id="drawerShipId">SHP-20260218-001</div>
+                <div style="font-size:0.785rem; color:var(--text-muted);" id="drawerFarm">FARM MADE F1</div>
+            </div>
+            <button class="btn btn-ghost btn-sm" onclick="closeDrawer()" style="font-size:1.15rem;">&#10005;</button>
+        </div>
+        <div class="detail-drawer-body">
+            <!-- Summary -->
+            <div style="margin-bottom:24px;">
+                <div
+                    style="font-size:0.714rem; font-weight:600; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.04em; margin-bottom:12px;">
+                    Shipment Summary</div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                    <div style="background:var(--bg-base); padding:12px; border-radius:6px;">
+                        <div style="font-size:0.685rem; color:var(--text-muted); margin-bottom:2px;">Date</div>
+                        <div style="font-size:0.857rem; font-weight:500; color:var(--text-primary);">18 Feb 2026</div>
+                    </div>
+                    <div style="background:var(--bg-base); padding:12px; border-radius:6px;">
+                        <div style="font-size:0.685rem; color:var(--text-muted); margin-bottom:2px;">Total Eggs</div>
+                        <div style="font-size:0.857rem; font-weight:500; color:var(--text-primary);">6,420</div>
+                    </div>
+                    <div style="background:var(--bg-base); padding:12px; border-radius:6px;">
+                        <div style="font-size:0.685rem; color:var(--text-muted); margin-bottom:2px;">Vehicle</div>
+                        <div style="font-size:0.857rem; font-weight:500; color:var(--text-primary);">TN 09 AB 1234</div>
+                    </div>
+                    <div style="background:var(--bg-base); padding:12px; border-radius:6px;">
+                        <div style="font-size:0.685rem; color:var(--text-muted); margin-bottom:2px;">Driver</div>
+                        <div style="font-size:0.857rem; font-weight:500; color:var(--text-primary);">Rajan Kumar</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- QR Code Section -->
+            <div style="margin-bottom:24px;">
+                <div
+                    style="font-size:0.714rem; font-weight:600; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.04em; margin-bottom:12px;">
+                    Dispatch QR Code</div>
+                <div style="background:var(--bg-base); border-radius:10px; padding:20px; text-align:center;">
+                    <div
+                        style="background:#fff; display:inline-block; padding:12px; border-radius:8px; border:1px solid var(--border); margin-bottom:12px;">
+                        <img id="drawerQrImg" src="" alt="QR Code" style="width:160px; height:160px; display:block;">
+                    </div>
+                    <div style="font-size:0.72rem; color:var(--text-muted); margin-bottom:4px;" id="drawerQrLabel">
+                        SHP-20260218-001 &middot; FARM MADE F1</div>
+                    <div style="font-size:0.685rem; color:var(--text-muted); margin-bottom:16px;">Scan to verify
+                        shipment authenticity and trace origin</div>
+                    <div style="display:flex; gap:8px; justify-content:center;">
+                        <button class="btn btn-primary btn-sm" onclick="printQR()" style="padding:6px 18px;">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                stroke="currentColor"
+                                style="width:14px;height:14px;stroke-width:2;margin-right:5px;vertical-align:-2px;">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-1.913-.247M6.34 18H5.25A2.25 2.25 0 013 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 011.913-.247m0 0a48.409 48.409 0 018.5 0m-8.5 0V5.275a2.25 2.25 0 012.25-2.25h3a2.25 2.25 0 012.25 2.25v1.957" />
+                            </svg>
+                            Print QR
+                        </button>
+                        <button class="btn btn-secondary btn-sm" onclick="downloadQR()" style="padding:6px 14px;">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                stroke="currentColor"
+                                style="width:14px;height:14px;stroke-width:2;margin-right:5px;vertical-align:-2px;">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+                            </svg>
+                            Download
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Egg Breakdown -->
+            <div style="margin-bottom:24px;">
+                <div
+                    style="font-size:0.714rem; font-weight:600; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.04em; margin-bottom:12px;">
+                    Egg Breakdown</div>
+                <div style="background:var(--bg-base); border-radius:6px; overflow:hidden;">
+                    <div
+                        style="display:flex; justify-content:space-between; padding:8px 14px; border-bottom:1px solid var(--border-light);">
+                        <span style="font-size:0.785rem; color:var(--text-secondary);">Good Egg</span><span
+                            style="font-size:0.785rem; font-weight:600; color:var(--text-primary);">3,200</span>
+                    </div>
+                    <div
+                        style="display:flex; justify-content:space-between; padding:8px 14px; border-bottom:1px solid var(--border-light);">
+                        <span style="font-size:0.785rem; color:var(--text-secondary);">Table Egg</span><span
+                            style="font-size:0.785rem; font-weight:600; color:var(--text-primary);">1,800</span>
+                    </div>
+                    <div
+                        style="display:flex; justify-content:space-between; padding:8px 14px; border-bottom:1px solid var(--border-light);">
+                        <span style="font-size:0.785rem; color:var(--text-secondary);">2nd Table</span><span
+                            style="font-size:0.785rem; font-weight:600; color:var(--text-primary);">540</span>
+                    </div>
+                    <div
+                        style="display:flex; justify-content:space-between; padding:8px 14px; border-bottom:1px solid var(--border-light);">
+                        <span style="font-size:0.785rem; color:var(--text-secondary);">Jumbo Egg</span><span
+                            style="font-size:0.785rem; font-weight:600; color:var(--text-primary);">320</span>
+                    </div>
+                    <div
+                        style="display:flex; justify-content:space-between; padding:8px 14px; border-bottom:1px solid var(--border-light);">
+                        <span style="font-size:0.785rem; color:var(--text-secondary);">Crack Egg</span><span
+                            style="font-size:0.785rem; font-weight:600; color:var(--text-primary);">180</span>
+                    </div>
+                    <div
+                        style="display:flex; justify-content:space-between; padding:8px 14px; border-bottom:1px solid var(--border-light);">
+                        <span style="font-size:0.785rem; color:var(--text-secondary);">Dirty Egg</span><span
+                            style="font-size:0.785rem; font-weight:600; color:var(--text-primary);">260</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; padding:8px 14px;"><span
+                            style="font-size:0.785rem; color:var(--text-secondary);">Pullet Egg</span><span
+                            style="font-size:0.785rem; font-weight:600; color:var(--text-primary);">120</span></div>
+                </div>
+                <div
+                    style="display:flex; justify-content:space-between; padding:10px 14px; margin-top:4px; background:var(--accent-subtle); border-radius:6px;">
+                    <span style="font-size:0.857rem; font-weight:600; color:var(--accent);">Total</span>
+                    <span style="font-size:0.857rem; font-weight:700; color:var(--accent);">6,420</span>
+                </div>
+            </div>
+
+            <!-- Full Timeline -->
+            <div>
+                <div
+                    style="font-size:0.714rem; font-weight:600; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.04em; margin-bottom:16px;">
+                    Shipment Lifecycle Timeline</div>
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-dot completed"></div>
+                        <div class="timeline-title">Created at Farm</div>
+                        <div class="timeline-meta">18 Feb 2026, 06:15 AM</div>
+                        <div class="timeline-desc">Shipment record created by farm operator. Egg counts entered and
+                            batch ID assigned. Supervisor: Anil Reddy.</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot completed"></div>
+                        <div class="timeline-title">QR Code Generated</div>
+                        <div class="timeline-meta">18 Feb 2026, 06:22 AM</div>
+                        <div class="timeline-desc">QR dispatch code generated. Print slip issued for vehicle loading at
+                            farm gate.</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot completed"></div>
+                        <div class="timeline-title">Dispatched from Farm</div>
+                        <div class="timeline-meta">18 Feb 2026, 07:00 AM</div>
+                        <div class="timeline-desc">Vehicle departed. ETA to Central Station: ~2.5 hours. Route via
+                            Pollachi Main Road.</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot completed"></div>
+                        <div class="timeline-title">Arrived at Inward Station</div>
+                        <div class="timeline-meta">18 Feb 2026, 09:30 AM</div>
+                        <div class="timeline-desc">Vehicle arrived at Central Inward Station, Palladam. Queued for
+                            unloading at Bay 3.</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot completed"></div>
+                        <div class="timeline-title">QR Scanned &amp; Verified</div>
+                        <div class="timeline-meta">18 Feb 2026, 09:45 AM</div>
+                        <div class="timeline-desc">QR code scanned by operator. All 7 egg categories matched dispatch
+                            counts. Zero variance detected.</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot completed"></div>
+                        <div class="timeline-title">Receipt Confirmed</div>
+                        <div class="timeline-meta">18 Feb 2026, 09:48 AM</div>
+                        <div class="timeline-desc">Shipment formally received and logged. Cold storage transfer
+                            initiated. Receipt ID: RCP-20260218-001.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scan / Manual Entry Modal -->
+    <div class="modal-overlay" id="scanModal">
+        <div class="modal-content" style="max-width:440px;">
+            <div class="modal-title" style="margin-bottom:6px;">Inward Scan — Receive Shipment</div>
+            <div class="modal-sub" style="margin-bottom:20px; color:var(--text-muted); font-size:0.785rem;">Scan the QR
+                code or manually enter the shipment number to confirm receipt at the inward station.</div>
+
+            <!-- Scanner Placeholder -->
+            <div
+                style="background:var(--bg-base); border:2px dashed var(--border); border-radius:10px; padding:32px 24px; text-align:center; margin-bottom:20px;">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                    style="width:40px;height:40px;color:var(--text-muted);margin:0 auto 10px;display:block;stroke-width:1.5;">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M3.75 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 013.75 9.375v-4.5zM3.75 14.625c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5a1.125 1.125 0 01-1.125-1.125v-4.5zM13.5 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5a1.125 1.125 0 01-1.125-1.125v-4.5z" />
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M6.75 6.75h.75v.75h-.75v-.75zM6.75 16.5h.75v.75h-.75v-.75zM16.5 6.75h.75v.75H16.5v-.75zM13.5 13.5h.75v.75h-.75v-.75zM13.5 19.5h.75v.75h-.75v-.75zM19.5 13.5h.75v.75h-.75v-.75zM19.5 19.5h.75v.75h-.75v-.75zM16.5 16.5h.75v.75H16.5v-.75z" />
+                </svg>
+                <div style="font-size:0.857rem; font-weight:500; color:var(--text-secondary);margin-bottom:4px;">Camera
+                    Scanner</div>
+                <div style="font-size:0.72rem; color:var(--text-muted);">Point your device camera at the QR code on the
+                    dispatch slip</div>
+            </div>
+
+            <div style="display:flex; align-items:center; gap:12px; margin-bottom:20px;">
+                <div style="flex:1; height:1px; background:var(--border);"></div>
+                <span
+                    style="font-size:0.72rem; font-weight:600; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.06em;">or
+                    enter manually</span>
+                <div style="flex:1; height:1px; background:var(--border);"></div>
+            </div>
+
+            <div class="form-group" style="margin-bottom:20px;">
+                <label class="form-label">Shipment Number</label>
+                <input type="text" class="form-input" id="scanShipmentId" placeholder="e.g. SHP-20260218-005"
+                    style="font-size:1rem; font-weight:600; letter-spacing:0.02em; text-transform:uppercase;">
+            </div>
+
+            <div id="scanResult"
+                style="display:none; margin-bottom:16px; padding:12px 14px; border-radius:8px; font-size:0.857rem;">
+            </div>
+
+            <div style="display:flex; gap:10px;">
+                <button class="btn btn-primary" style="flex:1;" onclick="confirmScan()">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                        style="width:16px;height:16px;stroke-width:2;margin-right:6px;vertical-align:-3px;">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    Confirm Receive
+                </button>
+                <button class="btn btn-secondary" onclick="closeScanModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Tab switching
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.remove('active'); });
+            document.querySelectorAll('.tab-panel').forEach(function (p) { p.classList.remove('active'); });
+            event.target.classList.add('active');
+            document.getElementById('tab-' + tab).classList.add('active');
+        }
+
+        // Timeline Drawer
+        function openDrawer(shipId, farm) {
+            document.getElementById('drawerShipId').textContent = shipId;
+            document.getElementById('drawerFarm').textContent = farm;
+
+            // Generate QR code dynamically
+            var qrData = encodeURIComponent(JSON.stringify({
+                shipment: shipId,
+                farm: farm,
+                system: 'Farm Made Traceability',
+                date: '18 Feb 2026'
+            }));
+            var qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=' + qrData;
+            document.getElementById('drawerQrImg').src = qrUrl;
+            document.getElementById('drawerQrLabel').textContent = shipId + ' \u00B7 ' + farm;
+
+            document.getElementById('detailDrawer').classList.add('open');
+            document.getElementById('drawerOverlay').classList.add('open');
+        }
+
+        function closeDrawer() {
+            document.getElementById('detailDrawer').classList.remove('open');
+            document.getElementById('drawerOverlay').classList.remove('open');
+        }
+
+        function confirmReceipt(btn) {
+            var row = btn.closest('tr');
+            var shipId = row.querySelector('.text-primary-col').textContent;
+            var farm = row.querySelectorAll('td')[1].textContent;
+            window.location.href = 'admin-timeline.html?id=' + encodeURIComponent(shipId) + '&farm=' + encodeURIComponent(farm);
+        }
+
+        // Print QR
+        function printQR() {
+            var shipId = document.getElementById('drawerShipId').textContent;
+            var farm = document.getElementById('drawerFarm').textContent;
+            var qrSrc = document.getElementById('drawerQrImg').src;
+            var printWin = window.open('', '_blank', 'width=480,height=700');
+            printWin.document.write('<!DOCTYPE html><html><head><title>QR - ' + shipId + '</title>');
+            printWin.document.write('<style>');
+            printWin.document.write('body{font-family:Arial,sans-serif;margin:0;padding:40px;text-align:center;color:#1a1a2e;}');
+            printWin.document.write('.logo{font-size:18px;font-weight:700;color:#16a34a;margin-bottom:4px;}');
+            printWin.document.write('.subtitle{font-size:11px;color:#6b7280;margin-bottom:30px;letter-spacing:0.05em;text-transform:uppercase;}');
+            printWin.document.write('.qr-box{display:inline-block;border:3px solid #e5e7eb;border-radius:12px;padding:16px;margin-bottom:20px;}');
+            printWin.document.write('.qr-box img{width:200px;height:200px;display:block;}');
+            printWin.document.write('.ship-id{font-size:20px;font-weight:700;letter-spacing:0.03em;margin-bottom:4px;}');
+            printWin.document.write('.farm-name{font-size:14px;color:#6b7280;margin-bottom:24px;}');
+            printWin.document.write('.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:left;max-width:320px;margin:0 auto 24px;}');
+            printWin.document.write('.info-item{background:#f9fafb;padding:10px 12px;border-radius:6px;}');
+            printWin.document.write('.info-label{font-size:10px;color:#9ca3af;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:2px;}');
+            printWin.document.write('.info-value{font-size:13px;font-weight:600;color:#1a1a2e;}');
+            printWin.document.write('.footer{margin-top:30px;padding-top:16px;border-top:1px solid #e5e7eb;font-size:10px;color:#9ca3af;}');
+            printWin.document.write('.lot-badge{display:inline-block;background:#dcfce7;color:#16a34a;padding:4px 12px;border-radius:20px;font-size:11px;font-weight:600;margin-bottom:20px;}');
+            printWin.document.write('@media print{body{padding:20px;}}');
+            printWin.document.write('</style></head><body>');
+            printWin.document.write('<div class="logo">FARM MADE FOODS</div>');
+            printWin.document.write('<div class="subtitle">Internal Traceability System</div>');
+            printWin.document.write('<div class="qr-box"><img src="' + qrSrc + '" alt="QR Code"></div>');
+            printWin.document.write('<div class="ship-id">' + shipId + '</div>');
+            printWin.document.write('<div class="farm-name">' + farm + '</div>');
+            printWin.document.write('<div class="lot-badge">LOT: ' + shipId.replace('SHP-', 'LOT-') + '</div>');
+            printWin.document.write('<div class="info-grid">');
+            printWin.document.write('<div class="info-item"><div class="info-label">Date</div><div class="info-value">18 Feb 2026</div></div>');
+            printWin.document.write('<div class="info-item"><div class="info-label">Total Eggs</div><div class="info-value">6,420</div></div>');
+            printWin.document.write('<div class="info-item"><div class="info-label">Lot Number</div><div class="info-value">' + shipId.replace('SHP-', 'LOT-') + '</div></div>');
+            printWin.document.write('<div class="info-item"><div class="info-label">Status</div><div class="info-value">Verified</div></div>');
+            printWin.document.write('</div>');
+            printWin.document.write('<div class="footer">Scan this QR code to verify shipment authenticity.<br>Farm Made Foods — Internal Use Only<br>Printed: ' + new Date().toLocaleString() + '</div>');
+            printWin.document.write('</body></html>');
+            printWin.document.close();
+            setTimeout(function () { printWin.print(); }, 600);
+        }
+
+        // Download QR
+        function downloadQR() {
+            var shipId = document.getElementById('drawerShipId').textContent;
+            var qrSrc = document.getElementById('drawerQrImg').src;
+            var link = document.createElement('a');
+            link.href = qrSrc;
+            link.download = 'QR_' + shipId + '.png';
+            link.target = '_blank';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // Scan Modal
+        var currentScanBtn = null;
+
+        function openScanModal(shipId, btn) {
+            currentScanBtn = btn;
+            document.getElementById('scanShipmentId').value = shipId;
+            document.getElementById('scanResult').style.display = 'none';
+            document.getElementById('scanModal').classList.add('open');
+            document.getElementById('scanShipmentId').focus();
+        }
+
+        function closeScanModal() {
+            document.getElementById('scanModal').classList.remove('open');
+            currentScanBtn = null;
+        }
+
+        document.getElementById('scanModal').addEventListener('click', function (e) {
+            if (e.target === this) closeScanModal();
+        });
+
+        function confirmScan() {
+            var enteredId = document.getElementById('scanShipmentId').value.trim().toUpperCase();
+            var resultBox = document.getElementById('scanResult');
+
+            if (!enteredId) {
+                resultBox.style.display = 'block';
+                resultBox.style.background = 'var(--danger-subtle)';
+                resultBox.style.color = 'var(--danger)';
+                resultBox.textContent = 'Please enter a shipment number.';
+                return;
+            }
+
+            // Find the matching row in the table
+            var allRows = document.querySelectorAll('#inwardTable tbody tr');
+            var matchedRow = null;
+            allRows.forEach(function (row) {
+                var shipCell = row.querySelector('.text-primary-col');
+                if (shipCell && shipCell.textContent.trim().toUpperCase() === enteredId) {
+                    matchedRow = row;
+                }
+            });
+
+            if (!matchedRow) {
+                resultBox.style.display = 'block';
+                resultBox.style.background = 'var(--danger-subtle)';
+                resultBox.style.color = 'var(--danger)';
+                resultBox.textContent = 'Shipment "' + enteredId + '" not found in the register.';
+                return;
+            }
+
+            // Check if already received
+            var statusBadge = matchedRow.querySelector('.badge');
+            if (statusBadge && statusBadge.textContent.trim() === 'Received') {
+                resultBox.style.display = 'block';
+                resultBox.style.background = 'var(--info-subtle)';
+                resultBox.style.color = 'var(--info)';
+                resultBox.textContent = 'This shipment has already been received.';
+                return;
+            }
+
+            // Mark as received
+            var now = new Date();
+            var hours = now.getHours();
+            var mins = now.getMinutes();
+            var ampm = hours >= 12 ? 'PM' : 'AM';
+            hours = hours % 12 || 12;
+            var timeStr = (hours < 10 ? '0' : '') + hours + ':' + (mins < 10 ? '0' : '') + mins + ' ' + ampm;
+
+            // Update status badge
+            statusBadge.className = 'badge badge-success';
+            statusBadge.textContent = 'Received';
+
+            // Update scanned time column (index 6)
+            var cells = matchedRow.querySelectorAll('td');
+            if (cells[6]) cells[6].textContent = timeStr;
+
+            // Replace Scan button with Detail button
+            var actionCell = cells[8];
+            if (actionCell) {
+                var rowShipId = matchedRow.querySelector('.text-primary-col').textContent;
+                var rowFarm = matchedRow.querySelectorAll('td')[1].textContent;
+                actionCell.innerHTML = '<a class="btn btn-ghost btn-sm" href="admin-timeline.html?id=' + encodeURIComponent(rowShipId) + '&farm=' + encodeURIComponent(rowFarm) + '" style="text-decoration:none;">Detail</a>';
+            }
+
+            // Show success
+            resultBox.style.display = 'block';
+            resultBox.style.background = 'var(--accent-subtle)';
+            resultBox.style.color = 'var(--accent)';
+            resultBox.innerHTML = '<strong>✓ Shipment received successfully!</strong><br>Scanned at ' + timeStr + '. Status updated to Received.';
+
+            // Auto-close after 2 seconds
+            setTimeout(function () {
+                closeScanModal();
+            }, 2000);
+        }
+
+        // Export to Excel
+        document.getElementById('exportAllBtn').addEventListener('click', function () {
+            var data = [
+                ['Shipment ID', 'Farm', 'Date', 'Total Eggs', 'Driver', 'Vehicle', 'Scanned At', 'Status'],
+                ['SHP-20260218-001', 'FARM MADE F1', '18 Feb 2026', '6,420', 'Rajan Kumar', 'TN 09 AB 1234', '09:45 AM', 'Received'],
+                ['SHP-20260218-002', 'FARM MADE F2', '18 Feb 2026', '4,380', 'Suresh M.', 'TN 39 CD 5678', '10:12 AM', 'Received'],
+                ['SHP-20260218-003', 'FARM MADE F3', '18 Feb 2026', '8,100', 'Prakash D.', 'TN 47 EF 9012', '10:35 AM', 'Received'],
+                ['SHP-20260218-004', 'FARM MADE F4', '18 Feb 2026', '3,950', 'Arun K.', 'TN 09 GH 3456', '11:08 AM', 'Received'],
+                ['SHP-20260218-005', 'FARM MADE F5', '18 Feb 2026', '5,620', 'Venkatesh R.', 'TN 38 IJ 7890', '—', 'Dispatched'],
+                ['SHP-20260218-006', 'FARM MADE F6', '18 Feb 2026', '7,210', 'Murugan S.', 'TN 09 KL 2345', '—', 'Dispatched'],
+                ['SHP-20260218-007', 'FARM MADE F7', '18 Feb 2026', '2,880', 'Karthik V.', 'TN 47 MN 6789', '—', 'Dispatched'],
+                ['SHP-20260218-008', 'FARM MADE F8', '18 Feb 2026', '9,300', 'Balaji T.', 'TN 09 OP 0123', '12:22 PM', 'Received'],
+                ['SHP-20260218-009', 'FARM MADE F9', '18 Feb 2026', '4,750', 'Sathish N.', 'TN 38 QR 4567', '—', 'Dispatched']
+            ];
+            var ws = XLSX.utils.aoa_to_sheet(data);
+            ws['!cols'] = [{ wch: 20 }, { wch: 16 }, { wch: 14 }, { wch: 10 }, { wch: 16 }, { wch: 16 }, { wch: 12 }, { wch: 12 }];
+            var wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Inward Register');
+            XLSX.writeFile(wb, 'Inward_Register_20260218.xlsx');
+        });
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login — Farm Made Traceability</title>
+    <meta name="description" content="Secure login for internal egg shipment traceability system">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+    <div class="login-wrapper">
+        <div class="login-card">
+            <img src="logo.png" alt="Farm Made Foods">
+            <h1>FARM MADE</h1>
+            <p>Internal Traceability System &mdash; Sign In to Continue</p>
+
+            <div class="form-group" style="margin-bottom:16px;">
+                <label class="form-label" style="text-align:left;">Username</label>
+                <input type="text" class="form-input" placeholder="Enter your username" id="usernameInput"
+                    autocomplete="username">
+            </div>
+
+            <div class="form-group" style="margin-bottom:20px;">
+                <label class="form-label" style="text-align:left;">Password</label>
+                <input type="password" class="form-input" placeholder="Enter your password" id="passwordInput"
+                    autocomplete="current-password">
+            </div>
+
+            <div id="loginError"
+                style="display:none; margin-bottom:16px; padding:10px 14px; background:var(--danger-subtle,#fef2f2); border:1px solid var(--danger,#dc2626); border-radius:6px; font-size:0.785rem; color:var(--danger,#dc2626);">
+                Invalid username or password. Please try again.
+            </div>
+
+            <button class="btn btn-primary" style="width:100%; padding:12px;" id="loginBtn">
+                Sign In
+            </button>
+
+            <div style="margin-top:20px; font-size:0.75rem; color:var(--text-muted);">
+                For authorized personnel only. &copy; 2026 Farm Made Foods
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Default farm credentials — each farm has unique login
+        // In production, this would be server-side authentication
+        var defaultCredentials = {
+            'farm1': { password: 'farm1@2026', farm: 'FARM MADE F1', role: 'farm' },
+            'farm2': { password: 'farm2@2026', farm: 'FARM MADE F2', role: 'farm' },
+            'farm3': { password: 'farm3@2026', farm: 'FARM MADE F3', role: 'farm' },
+            'farm4': { password: 'farm4@2026', farm: 'FARM MADE F4', role: 'farm' },
+            'farm5': { password: 'farm5@2026', farm: 'FARM MADE F5', role: 'farm' },
+            'farm6': { password: 'farm6@2026', farm: 'FARM MADE F6', role: 'farm' },
+            'farm7': { password: 'farm7@2026', farm: 'FARM MADE F7', role: 'farm' },
+            'farm8': { password: 'farm8@2026', farm: 'FARM MADE F8', role: 'farm' },
+            'farm9': { password: 'farm9@2026', farm: 'FARM MADE F9', role: 'farm' },
+            'admin': { password: 'admin@2026', farm: 'ADMIN', role: 'admin' }
+        };
+
+        function getCredentials() {
+            // Merge default credentials with any custom farms from admin
+            var creds = Object.assign({}, defaultCredentials);
+            var customFarms = JSON.parse(localStorage.getItem('customFarms') || '[]');
+            customFarms.forEach(function (farm, i) {
+                var username = farm.name.toLowerCase().replace(/\s+/g, '').replace('farmmade', 'farm');
+                creds[username] = { password: username + '@2026', farm: farm.name, role: 'farm' };
+            });
+            return creds;
+        }
+
+        function attemptLogin() {
+            var username = document.getElementById('usernameInput').value.trim().toLowerCase();
+            var password = document.getElementById('passwordInput').value;
+            var errorBox = document.getElementById('loginError');
+            var credentials = getCredentials();
+
+            if (!username || !password) {
+                errorBox.textContent = 'Please enter both username and password.';
+                errorBox.style.display = 'block';
+                return;
+            }
+
+            var user = credentials[username];
+            if (user && user.password === password) {
+                errorBox.style.display = 'none';
+                localStorage.setItem('loggedInFarm', user.farm);
+                localStorage.setItem('userRole', user.role);
+
+                if (user.role === 'admin') {
+                    window.location.href = 'receive.html';
+                } else {
+                    window.location.href = 'dashboard.html';
+                }
+            } else {
+                errorBox.textContent = 'Invalid username or password. Please try again.';
+                errorBox.style.display = 'block';
+            }
+        }
+
+        document.getElementById('loginBtn').addEventListener('click', attemptLogin);
+
+        document.getElementById('passwordInput').addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') attemptLogin();
+        });
+
+        document.getElementById('usernameInput').addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') document.getElementById('passwordInput').focus();
+        });
+    </script>
+
+</body>
+
+</html>

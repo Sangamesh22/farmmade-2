@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — Farm Made Traceability</title>
+  <meta name="description" content="Enterprise dashboard for egg shipment traceability across 9 farms">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-brand" style="text-align:center; padding:16px 12px;">
+      <img src="logo.png" alt="Farm Made Foods" style="width:180px; height:auto; margin:0 auto 10px; display:block;">
+      <h1 style="font-size:0.857rem; line-height:1.3; letter-spacing:0.04em;">FARM MADE</h1>
+      <span>Internal Traceability</span>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-section-label">Operations</div>
+      <a href="dashboard.html" class="active">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round"
+            d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zm0 9.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zm9.75-9.75A2.25 2.25 0 0115.75 3.75H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zm0 9.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25a2.25 2.25 0 01-2.25-2.25v-2.25z" />
+        </svg>
+        Dashboard
+      </a>
+      <a href="shipment-entry.html">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v6m3-3H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        New Shipment
+      </a>
+      <div class="sidebar-section-label">Account</div>
+      <a href="login.html">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round"
+            d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
+        </svg>
+        Logout
+      </a>
+    </nav>
+    <div style="padding:12px 20px; border-top:1px solid var(--border); font-size:0.714rem; color:var(--text-muted);">
+      v1.0.0 &middot; Internal Use Only
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <span class="topbar-title">Farm Dashboard</span>
+      <div class="topbar-right">
+        <span class="topbar-farm" id="farmBadge">FARM MADE F1</span>
+        <span class="topbar-meta">18 Feb 2026, 11:30</span>
+        <div class="topbar-avatar" id="avatarBadge">F1</div>
+      </div>
+    </header>
+
+    <div class="page-container">
+      <!-- KPI Cards -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-card-label">Your Shipments</div>
+          <div class="kpi-card-value" id="kpiShipments">—</div>
+          <div class="kpi-card-sub">total recorded</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card-label">Dispatched</div>
+          <div class="kpi-card-value" id="kpiDispatched" style="color:var(--info);">—</div>
+          <div class="kpi-card-sub">in transit</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card-label">Received</div>
+          <div class="kpi-card-value" id="kpiReceived" style="color:var(--accent);">—</div>
+          <div class="kpi-card-sub">confirmed at station</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card-label">Total Eggs</div>
+          <div class="kpi-card-value" id="kpiEggs">—</div>
+          <div class="kpi-card-sub">across your shipments</div>
+        </div>
+      </div>
+
+      <!-- Data Table -->
+      <div class="data-table-wrapper">
+        <div class="data-table-header">
+          <h2>Recent Shipments</h2>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-secondary btn-sm">Export</button>
+            <button class="btn btn-primary btn-sm" onclick="window.location.href='shipment-entry.html'">+ New
+              Entry</button>
+          </div>
+        </div>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Shipment ID</th>
+              <th>Farm</th>
+              <th>Date</th>
+              <th>Total Eggs</th>
+              <th>Status</th>
+              <th>Farm QR</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="shipmentsBody">
+            <tr data-farm="FARM MADE F1">
+              <td class="text-primary-col">SHP-20260218-001</td>
+              <td>FARM MADE F1</td>
+              <td>18 Feb 2026</td>
+              <td data-eggs="6420">6,420</td>
+              <td><span class="badge badge-success">Received</span></td>
+              <td><button class="btn btn-ghost btn-sm"
+                  onclick="openQrModal('SHP-20260218-001','FARM MADE F1','6,420')">View QR</button></td>
+              <td><a href="timeline.html" class="btn btn-ghost btn-sm">View</a></td>
+            </tr>
+            <tr data-farm="FARM MADE F1">
+              <td class="text-primary-col">SHP-20260216-003</td>
+              <td>FARM MADE F1</td>
+              <td>16 Feb 2026</td>
+              <td data-eggs="5180">5,180</td>
+              <td><span class="badge badge-success">Received</span></td>
+              <td><button class="btn btn-ghost btn-sm"
+                  onclick="openQrModal('SHP-20260216-003','FARM MADE F1','5,180')">View QR</button></td>
+              <td><a href="timeline.html" class="btn btn-ghost btn-sm">View</a></td>
+            </tr>
+            <tr data-farm="FARM MADE F1">
+              <td class="text-primary-col">SHP-20260214-011</td>
+              <td>FARM MADE F1</td>
+              <td>14 Feb 2026</td>
+              <td data-eggs="7340">7,340</td>
+              <td><span class="badge badge-info">Dispatched</span></td>
+              <td><button class="btn btn-ghost btn-sm"
+                  onclick="openQrModal('SHP-20260214-011','FARM MADE F1','7,340')">View QR</button></td>
+              <td><a href="timeline.html" class="btn btn-ghost btn-sm">View</a></td>
+            </tr>
+            <tr data-farm="FARM MADE F2">
+              <td class="text-primary-col">SHP-20260218-002</td>
+              <td>FARM MADE F2</td>
+              <td>18 Feb 2026</td>
+              <td data-eggs="4380">4,380</td>
+              <td><span class="badge badge-info">Dispatched</span></td>
+              <td><button class="btn btn-ghost btn-sm"
+                  onclick="openQrModal('SHP-20260218-002','FARM MADE F2','4,380')">View QR</button></td>
+              <td><a href="timeline.html" class="btn btn-ghost btn-sm">View</a></td>
+            </tr>
+            <tr data-farm="FARM MADE F2">
+              <td class="text-primary-col">SHP-20260215-008</td>
+              <td>FARM MADE F2</td>
+              <td>15 Feb 2026</td>
+              <td data-eggs="3920">3,920</td>
+              <td><span class="badge badge-success">Received</span></td>
+              <td><button class="btn btn-ghost btn-sm"
+                  onclick="openQrModal('SHP-20260215-008','FARM MADE F2','3,920')">View QR</button></td>
+              <td><a href="timeline.html" class="btn btn-ghost btn-sm">View</a></td>
+            </tr>
+            <tr data-farm="FARM MADE F3">
+              <td class="text-primary-col">SHP-20260217-014</td>
+              <td>FARM MADE F3</td>
+              <td>17 Feb 2026</td>
+              <td data-eggs="8100">8,100</td>
+              <td><span class="badge badge-success">Received</span></td>
+              <td><button class="btn btn-ghost btn-sm"
+                  onclick="openQrModal('SHP-20260217-014','FARM MADE F3','8,100')">View QR</button></td>
+              <td><a href="timeline.html" class="btn btn-ghost btn-sm">View</a></td>
+            </tr>
+            <tr data-farm="FARM MADE F3">
+              <td class="text-primary-col">SHP-20260213-019</td>
+              <td>FARM MADE F3</td>
+              <td>13 Feb 2026</td>
+              <td data-eggs="6750">6,750</td>
+              <td><span class="badge badge-info">Dispatched</span></td>
+              <td><button class="btn btn-ghost btn-sm"
+                  onclick="openQrModal('SHP-20260213-019','FARM MADE F3','6,750')">View QR</button></td>
+              <td><a href="timeline.html" class="btn btn-ghost btn-sm">View</a></td>
+            </tr>
+            <tr data-farm="FARM MADE F4">
+              <td class="text-primary-col">SHP-20260217-015</td>
+              <td>FARM MADE F4</td>
+              <td>17 Feb 2026</td>
+              <td data-eggs="3950">3,950</td>
+              <td><span class="badge badge-info">Dispatched</span></td>
+              <td><button class="btn btn-ghost btn-sm"
+                  onclick="openQrModal('SHP-20260217-015','FARM MADE F4','3,950')">View QR</button></td>
+              <td><a href="timeline.html" class="btn btn-ghost btn-sm">View</a></td>
+            </tr>
+            <tr data-farm="FARM MADE F4">
+              <td class="text-primary-col">SHP-20260214-022</td>
+              <td>FARM MADE F4</td>
+              <td>14 Feb 2026</td>
+              <td data-eggs="4100">4,100</td>
+              <td><span class="badge badge-success">Received</span></td>
+              <td><button class="btn btn-ghost btn-sm"
+                  onclick="openQrModal('SHP-20260214-022','FARM MADE F4','4,100')">View QR</button></td>
+              <td><a href="timeline.html" class="btn btn-ghost btn-sm">View</a></td>
+            </tr>
+            <tr data-farm="FARM MADE F5">
+              <td class="text-primary-col">SHP-20260217-016</td>
+              <td>FARM MADE F5</td>
+              <td>17 Feb 2026</td>
+              <td data-eggs="5620">5,620</td>
+              <td><span class="badge badge-success">Received</span></td>
+              <td><button class="btn btn-ghost btn-sm"
+                  onclick="openQrModal('SHP-20260217-016','FARM MADE F5','5,620')">View QR</button></td>
+              <td><a href="timeline.html" class="btn btn-ghost btn-sm">View</a></td>
+            </tr>
+            <tr data-farm="FARM MADE F5">
+              <td class="text-primary-col">SHP-20260215-023</td>
+              <td>FARM MADE F5</td>
+              <td>15 Feb 2026</td>
+              <td data-eggs="4890">4,890</td>
+              <td><span class="badge badge-info">Dispatched</span></td>
+              <td><button class="btn btn-ghost btn-sm"
+                  onclick="openQrModal('SHP-20260215-023','FARM MADE F5','4,890')">View QR</button></td>
+              <td><a href="timeline.html" class="btn btn-ghost btn-sm">View</a></td>
+            </tr>
+            <tr data-farm="FARM MADE F6">
+              <td class="text-primary-col">SHP-20260216-009</td>
+              <td>FARM MADE F6</td>
+              <td>16 Feb 2026</td>
+              <td data-eggs="7210">7,210</td>
+              <td><span class="badge badge-success">Received</span></td>
+              <td><button class="btn btn-ghost btn-sm"
+                  onclick="openQrModal('SHP-20260216-009','FARM MADE F6','7,210')">View QR</button></td>
+              <td><a href="timeline.html" class="btn btn-ghost btn-sm">View</a></td>
+            </tr>
+            <tr data-farm="FARM MADE F6">
+              <td class="text-primary-col">SHP-20260213-024</td>
+              <td>FARM MADE F6</td>
+              <td>13 Feb 2026</td>
+              <td data-eggs="6400">6,400</td>
+              <td><span class="badge badge-info">Dispatched</span></td>
+              <td><button class="btn btn-ghost btn-sm"
+                  onclick="openQrModal('SHP-20260213-024','FARM MADE F6','6,400')">View QR</button></td>
+              <td><a href="timeline.html" class="btn btn-ghost btn-sm">View</a></td>
+            </tr>
+            <tr data-farm="FARM MADE F7">
+              <td class="text-primary-col">SHP-20260216-010</td>
+              <td>FARM MADE F7</td>
+              <td>16 Feb 2026</td>
+              <td data-eggs="2880">2,880</td>
+              <td><span class="badge badge-info">Dispatched</span></td>
+              <td><button class="btn btn-ghost btn-sm"
+                  onclick="openQrModal('SHP-20260216-010','FARM MADE F7','2,880')">View QR</button></td>
+              <td><a href="timeline.html" class="btn btn-ghost btn-sm">View</a></td>
+            </tr>
+            <tr data-farm="FARM MADE F7">
+              <td class="text-primary-col">SHP-20260214-025</td>
+              <td>FARM MADE F7</td>
+              <td>14 Feb 2026</td>
+              <td data-eggs="3150">3,150</td>
+              <td><span class="badge badge-success">Received</span></td>
+              <td><button class="btn btn-ghost btn-sm"
+                  onclick="openQrModal('SHP-20260214-025','FARM MADE F7','3,150')">View QR</button></td>
+              <td><a href="timeline.html" class="btn btn-ghost btn-sm">View</a></td>
+            </tr>
+            <tr data-farm="FARM MADE F8">
+              <td class="text-primary-col">SHP-20260215-021</td>
+              <td>FARM MADE F8</td>
+              <td>15 Feb 2026</td>
+              <td data-eggs="9300">9,300</td>
+              <td><span class="badge badge-success">Received</span></td>
+              <td><button class="btn btn-ghost btn-sm"
+                  onclick="openQrModal('SHP-20260215-021','FARM MADE F8','9,300')">View QR</button></td>
+              <td><a href="timeline.html" class="btn btn-ghost btn-sm">View</a></td>
+            </tr>
+            <tr data-farm="FARM MADE F8">
+              <td class="text-primary-col">SHP-20260212-026</td>
+              <td>FARM MADE F8</td>
+              <td>12 Feb 2026</td>
+              <td data-eggs="8750">8,750</td>
+              <td><span class="badge badge-info">Dispatched</span></td>
+              <td><button class="btn btn-ghost btn-sm"
+                  onclick="openQrModal('SHP-20260212-026','FARM MADE F8','8,750')">View QR</button></td>
+              <td><a href="timeline.html" class="btn btn-ghost btn-sm">View</a></td>
+            </tr>
+            <tr data-farm="FARM MADE F9">
+              <td class="text-primary-col">SHP-20260218-027</td>
+              <td>FARM MADE F9</td>
+              <td>18 Feb 2026</td>
+              <td data-eggs="4750">4,750</td>
+              <td><span class="badge badge-success">Received</span></td>
+              <td><button class="btn btn-ghost btn-sm"
+                  onclick="openQrModal('SHP-20260218-027','FARM MADE F9','4,750')">View QR</button></td>
+              <td><a href="timeline.html" class="btn btn-ghost btn-sm">View</a></td>
+            </tr>
+            <tr data-farm="FARM MADE F9">
+              <td class="text-primary-col">SHP-20260215-028</td>
+              <td>FARM MADE F9</td>
+              <td>15 Feb 2026</td>
+              <td data-eggs="5200">5,200</td>
+              <td><span class="badge badge-info">Dispatched</span></td>
+              <td><button class="btn btn-ghost btn-sm"
+                  onclick="openQrModal('SHP-20260215-028','FARM MADE F9','5,200')">View QR</button></td>
+              <td><a href="timeline.html" class="btn btn-ghost btn-sm">View</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- QR Modal -->
+  <div class="modal-overlay" id="qrModal">
+    <div class="modal-content" style="text-align:center;">
+      <div class="modal-title">QR Code — Dispatch Slip</div>
+      <div class="modal-sub" id="modalShipmentId">Shipment ID: SHP-20260218-001</div>
+
+      <div class="qr-placeholder">
+        <div class="qr-placeholder-inner">
+          <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+      </div>
+
+      <div style="margin-bottom:20px;">
+        <div style="font-size:0.857rem; color:var(--text-secondary); margin-bottom:4px;">Farm: <strong
+            style="color:var(--text-primary);" id="modalFarm">FARM MADE F1</strong></div>
+        <div style="font-size:0.857rem; color:var(--text-secondary);">Total Eggs: <strong
+            style="color:var(--text-primary);" id="modalEggs">6,420</strong></div>
+      </div>
+
+      <div style="display:flex; justify-content:center; gap:10px;">
+        <button class="btn btn-primary">Print Slip</button>
+        <button class="btn btn-secondary" onclick="closeQrModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Farm session
+    var farm = localStorage.getItem('loggedInFarm') || 'FARM MADE F1';
+    document.getElementById('farmBadge').textContent = farm;
+    document.getElementById('avatarBadge').textContent = farm.replace('FARM MADE ', '');
+
+    // Filter table rows to only show logged-in farm
+    (function filterShipments() {
+      var rows = document.querySelectorAll('#shipmentsBody tr');
+      var totalShipments = 0, dispatched = 0, received = 0, totalEggs = 0;
+
+      rows.forEach(function (row) {
+        if (row.getAttribute('data-farm') !== farm) {
+          row.style.display = 'none';
+        } else {
+          totalShipments++;
+          var status = row.querySelector('.badge').textContent.trim();
+          if (status === 'Dispatched') dispatched++;
+          if (status === 'Received') received++;
+          var eggCell = row.querySelector('td[data-eggs]');
+          if (eggCell) totalEggs += parseInt(eggCell.getAttribute('data-eggs'));
+        }
+      });
+
+      // Update KPI cards
+      document.getElementById('kpiShipments').textContent = totalShipments;
+      document.getElementById('kpiDispatched').textContent = dispatched;
+      document.getElementById('kpiReceived').textContent = received;
+      document.getElementById('kpiEggs').textContent = totalEggs.toLocaleString('en-IN');
+    })();
+
+    // QR Modal
+    function openQrModal(id, farmName, eggs) {
+      document.getElementById('modalShipmentId').textContent = 'Shipment ID: ' + id;
+      document.getElementById('modalFarm').textContent = farmName;
+      document.getElementById('modalEggs').textContent = eggs;
+      document.getElementById('qrModal').classList.add('open');
+    }
+
+    function closeQrModal() {
+      document.getElementById('qrModal').classList.remove('open');
+    }
+
+    document.getElementById('qrModal').addEventListener('click', function (e) {
+      if (e.target === this) closeQrModal();
+    });
+  </script>
+
+</body>
+
+</html>

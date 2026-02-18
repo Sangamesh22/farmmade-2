@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Farm Management — Farm Made Traceability</title>
+    <meta name="description" content="Manage and register farms for the internal traceability system">
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,200;0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Inter:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <img src="logo.png" alt="Farm Made" style="width:32px;height:32px;border-radius:6px;">
+            <span>Internal Traceability</span>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="sidebar-section-label">Operations</div>
+            <a href="receive.html">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zm0 9.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zm9.75-9.75A2.25 2.25 0 0115.75 3.75H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zm0 9.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25a2.25 2.25 0 01-2.25-2.25v-2.25z" />
+                </svg>
+                Inward Receive
+            </a>
+            <div class="sidebar-section-label">Management</div>
+            <a href="farm-management.html" class="active">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M12 9v6m3-3H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                Farm Management
+            </a>
+            <div class="sidebar-section-label">Account</div>
+            <a href="login.html">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
+                </svg>
+                Logout
+            </a>
+        </nav>
+        <div
+            style="padding:12px 20px; border-top:1px solid var(--border); font-size:0.714rem; color:var(--text-muted);">
+            v1.0.0 &middot; Internal Use Only
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <header class="topbar">
+            <span class="topbar-title">Farm Management</span>
+            <div class="topbar-right">
+                <span class="topbar-farm" style="background:var(--info-subtle); color:var(--info);">ADMIN</span>
+                <span class="topbar-meta">18 Feb 2026, 15:44</span>
+                <div class="topbar-avatar" style="background:var(--info);">AD</div>
+            </div>
+        </header>
+
+        <div class="page-container">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:24px; align-items:start;">
+                <!-- Create New Farm Form -->
+                <div class="data-table-wrapper">
+                    <div class="data-table-header">
+                        <h2>Register New Farm</h2>
+                    </div>
+                    <div style="padding:20px;">
+                        <p style="font-size:0.785rem; color:var(--text-muted); margin-bottom:20px;">Register a new
+                            farm to expand operations. Credentials will be auto-generated and displayed upon
+                            registration.</p>
+                        <div class="form-group" style="margin-bottom:16px;">
+                            <label class="form-label">Farm Name</label>
+                            <input type="text" class="form-input" id="newFarmName" placeholder="e.g. FARM MADE F10">
+                        </div>
+                        <div class="form-group" style="margin-bottom:16px;">
+                            <label class="form-label">Location</label>
+                            <input type="text" class="form-input" id="newFarmLocation"
+                                placeholder="e.g. Mettupalayam Road, Coimbatore">
+                        </div>
+                        <div class="form-group" style="margin-bottom:16px;">
+                            <label class="form-label">Distance from Station (km)</label>
+                            <input type="number" class="form-input" id="newFarmDistance" placeholder="e.g. 25">
+                        </div>
+                        <div class="form-group" style="margin-bottom:20px;">
+                            <label class="form-label">Contact Person</label>
+                            <input type="text" class="form-input" id="newFarmContact" placeholder="e.g. Rajan Kumar">
+                        </div>
+                        <button class="btn btn-primary" style="width:100%;" onclick="createNewFarm()">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                stroke="currentColor"
+                                style="width:16px;height:16px;stroke-width:2;margin-right:6px;vertical-align:-3px;">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M12 9v6m3-3H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            Register Farm
+                        </button>
+
+                        <!-- Credentials Display (shown after registration) -->
+                        <div id="credentialsBox"
+                            style="display:none; margin-top:20px; padding:16px; background:var(--accent-subtle); border:1px solid var(--accent); border-radius:8px;">
+                            <div
+                                style="font-size:0.714rem; font-weight:600; color:var(--accent); text-transform:uppercase; letter-spacing:0.04em; margin-bottom:10px;">
+                                ✓ Farm Registered — Login Credentials
+                            </div>
+                            <div
+                                style="display:grid; grid-template-columns:auto 1fr; gap:6px 12px; font-size:0.857rem;">
+                                <span style="font-weight:600; color:var(--text-secondary);">Farm:</span>
+                                <span style="color:var(--text-primary); font-weight:500;" id="credFarm"></span>
+                                <span style="font-weight:600; color:var(--text-secondary);">Username:</span>
+                                <code
+                                    style="background:var(--bg-base); padding:2px 8px; border-radius:4px; font-size:0.785rem; color:var(--accent); font-weight:600;"
+                                    id="credUser"></code>
+                                <span style="font-weight:600; color:var(--text-secondary);">Password:</span>
+                                <code
+                                    style="background:var(--bg-base); padding:2px 8px; border-radius:4px; font-size:0.785rem; color:var(--accent); font-weight:600;"
+                                    id="credPass"></code>
+                            </div>
+                            <div style="font-size:0.72rem; color:var(--text-muted); margin-top:10px;">Share these
+                                credentials securely with the farm manager.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Existing Farms Summary -->
+                <div class="data-table-wrapper">
+                    <div class="data-table-header">
+                        <h2>All Registered Farms</h2>
+                        <span class="badge badge-info" id="farmCountBadge">9 Farms</span>
+                    </div>
+                    <table class="data-table" id="farmRegistryTable">
+                        <thead>
+                            <tr>
+                                <th>Farm</th>
+                                <th>Location</th>
+                                <th>Distance</th>
+                                <th>Credentials</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="text-primary-col">FARM MADE F1</td>
+                                <td>Somanur Road, Coimbatore</td>
+                                <td>18 km</td>
+                                <td><code
+                                        style="font-size:0.72rem; background:var(--bg-base); padding:2px 6px; border-radius:4px;">farm1
+                                        / farm1@2026</code></td>
+                                <td><span class="badge badge-success">Active</span></td>
+                            </tr>
+                            <tr>
+                                <td class="text-primary-col">FARM MADE F2</td>
+                                <td>Kangeyam Road, Dharapuram</td>
+                                <td>42 km</td>
+                                <td><code
+                                        style="font-size:0.72rem; background:var(--bg-base); padding:2px 6px; border-radius:4px;">farm2
+                                        / farm2@2026</code></td>
+                                <td><span class="badge badge-success">Active</span></td>
+                            </tr>
+                            <tr>
+                                <td class="text-primary-col">FARM MADE F3</td>
+                                <td>Udumalpet Road, Pollachi</td>
+                                <td>35 km</td>
+                                <td><code
+                                        style="font-size:0.72rem; background:var(--bg-base); padding:2px 6px; border-radius:4px;">farm3
+                                        / farm3@2026</code></td>
+                                <td><span class="badge badge-success">Active</span></td>
+                            </tr>
+                            <tr>
+                                <td class="text-primary-col">FARM MADE F4</td>
+                                <td>Avinashipalayam, Tiruppur</td>
+                                <td>12 km</td>
+                                <td><code
+                                        style="font-size:0.72rem; background:var(--bg-base); padding:2px 6px; border-radius:4px;">farm4
+                                        / farm4@2026</code></td>
+                                <td><span class="badge badge-success">Active</span></td>
+                            </tr>
+                            <tr>
+                                <td class="text-primary-col">FARM MADE F5</td>
+                                <td>Palladam–Udumalpet Rd</td>
+                                <td>8 km</td>
+                                <td><code
+                                        style="font-size:0.72rem; background:var(--bg-base); padding:2px 6px; border-radius:4px;">farm5
+                                        / farm5@2026</code></td>
+                                <td><span class="badge badge-success">Active</span></td>
+                            </tr>
+                            <tr>
+                                <td class="text-primary-col">FARM MADE F6</td>
+                                <td>Sulur Belt, Coimbatore</td>
+                                <td>28 km</td>
+                                <td><code
+                                        style="font-size:0.72rem; background:var(--bg-base); padding:2px 6px; border-radius:4px;">farm6
+                                        / farm6@2026</code></td>
+                                <td><span class="badge badge-success">Active</span></td>
+                            </tr>
+                            <tr>
+                                <td class="text-primary-col">FARM MADE F7</td>
+                                <td>Kangeyam Road, Tiruppur</td>
+                                <td>22 km</td>
+                                <td><code
+                                        style="font-size:0.72rem; background:var(--bg-base); padding:2px 6px; border-radius:4px;">farm7
+                                        / farm7@2026</code></td>
+                                <td><span class="badge badge-success">Active</span></td>
+                            </tr>
+                            <tr>
+                                <td class="text-primary-col">FARM MADE F8</td>
+                                <td>Pongalur, Tiruppur</td>
+                                <td>30 km</td>
+                                <td><code
+                                        style="font-size:0.72rem; background:var(--bg-base); padding:2px 6px; border-radius:4px;">farm8
+                                        / farm8@2026</code></td>
+                                <td><span class="badge badge-success">Active</span></td>
+                            </tr>
+                            <tr>
+                                <td class="text-primary-col">FARM MADE F9</td>
+                                <td>Kunnathur, Erode</td>
+                                <td>55 km</td>
+                                <td><code
+                                        style="font-size:0.72rem; background:var(--bg-base); padding:2px 6px; border-radius:4px;">farm9
+                                        / farm9@2026</code></td>
+                                <td><span class="badge badge-success">Active</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        var farmCount = 9;
+
+        function createNewFarm() {
+            var name = document.getElementById('newFarmName').value.trim();
+            var location = document.getElementById('newFarmLocation').value.trim();
+            var distance = document.getElementById('newFarmDistance').value.trim();
+            var contact = document.getElementById('newFarmContact').value.trim();
+
+            if (!name || !location || !distance) {
+                alert('Please fill in Farm Name, Location, and Distance.');
+                return;
+            }
+
+            farmCount++;
+
+            // Generate credentials
+            var username = name.toLowerCase().replace(/\s+/g, '');
+            var password = username + '@2026';
+
+            // Add to registry table
+            var tbody = document.getElementById('farmRegistryTable').querySelector('tbody');
+            var row = document.createElement('tr');
+            row.style.background = 'var(--accent-subtle)';
+            row.innerHTML = '<td class="text-primary-col">' + name + '</td><td>' + location + '</td><td>' + distance + ' km</td><td><code style="font-size:0.72rem; background:var(--bg-base); padding:2px 6px; border-radius:4px;">' + username + ' / ' + password + '</code></td><td><span class="badge badge-success">Active</span></td>';
+            tbody.appendChild(row);
+
+            // Update farm count badge
+            document.getElementById('farmCountBadge').textContent = farmCount + ' Farms';
+
+            // Show credentials in the form area
+            document.getElementById('credFarm').textContent = name;
+            document.getElementById('credUser').textContent = username;
+            document.getElementById('credPass').textContent = password;
+            document.getElementById('credentialsBox').style.display = 'block';
+
+            // Save to localStorage for login page
+            var customFarms = JSON.parse(localStorage.getItem('customFarms') || '[]');
+            customFarms.push({ name: name, location: location, distance: distance, contact: contact });
+            localStorage.setItem('customFarms', JSON.stringify(customFarms));
+
+            // Clear form
+            document.getElementById('newFarmName').value = '';
+            document.getElementById('newFarmLocation').value = '';
+            document.getElementById('newFarmDistance').value = '';
+            document.getElementById('newFarmContact').value = '';
+        }
+
+        // Load custom farms on page load
+        (function loadCustomFarms() {
+            var customFarms = JSON.parse(localStorage.getItem('customFarms') || '[]');
+            customFarms.forEach(function (farm) {
+                farmCount++;
+                var username = farm.name.toLowerCase().replace(/\s+/g, '');
+                var password = username + '@2026';
+                var tbody = document.getElementById('farmRegistryTable').querySelector('tbody');
+                var row = document.createElement('tr');
+                row.innerHTML = '<td class="text-primary-col">' + farm.name + '</td><td>' + farm.location + '</td><td>' + farm.distance + ' km</td><td><code style="font-size:0.72rem; background:var(--bg-base); padding:2px 6px; border-radius:4px;">' + username + ' / ' + password + '</code></td><td><span class="badge badge-success">Active</span></td>';
+                tbody.appendChild(row);
+            });
+            if (customFarms.length > 0) {
+                document.getElementById('farmCountBadge').textContent = farmCount + ' Farms';
+            }
+        })();
+    </script>
+
+</body>
+
+</html>

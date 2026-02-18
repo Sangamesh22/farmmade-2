@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shipment Entry — Farm Made Traceability</title>
+    <meta name="description" content="Farm shipment entry form for egg transfer batches">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-brand" style="text-align:center; padding:16px 12px;">
+            <img src="logo.png" alt="Farm Made Foods"
+                style="width:180px; height:auto; margin:0 auto 10px; display:block;">
+            <h1 style="font-size:0.857rem; line-height:1.3; letter-spacing:0.04em;">FARM MADE</h1>
+            <span>Internal Traceability</span>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="sidebar-section-label">Operations</div>
+            <a href="dashboard.html">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zm0 9.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zm9.75-9.75A2.25 2.25 0 0115.75 3.75H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zm0 9.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25a2.25 2.25 0 01-2.25-2.25v-2.25z" />
+                </svg>
+                Dashboard
+            </a>
+            <a href="shipment-entry.html" class="active">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M12 9v6m3-3H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                New Shipment
+            </a>
+            <div class="sidebar-section-label">Account</div>
+            <a href="login.html">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
+                </svg>
+                Logout
+            </a>
+        </nav>
+        <div
+            style="padding:12px 20px; border-top:1px solid var(--border); font-size:0.714rem; color:var(--text-muted);">
+            v1.0.0 &middot; Internal Use Only
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <header class="topbar">
+            <span class="topbar-title">DP Unit &mdash; Egg Transfer</span>
+            <div class="topbar-right">
+                <span class="topbar-farm" id="farmBadge">FARM MADE F1</span>
+                <span class="topbar-meta">18 Feb 2026, 11:30</span>
+                <div class="topbar-avatar" id="avatarBadge">F1</div>
+            </div>
+        </header>
+
+        <div class="page-container" style="padding-top:28px; padding-bottom:40px;">
+
+            <!-- Shipment Info -->
+            <div class="form-panel" style="margin-bottom:20px;">
+                <div class="form-panel-title">Shipment Information</div>
+                <div class="form-panel-sub">Enter basic details for this egg transfer batch</div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+                    <div class="form-group">
+                        <label class="form-label">Title</label>
+                        <input type="text" class="form-input" value="Egg Transfer — Batch 218" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Date</label>
+                        <input type="date" class="form-input" value="2026-02-18">
+                    </div>
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+                    <div class="form-group">
+                        <label class="form-label">Farm Name</label>
+                        <input type="text" class="form-input" id="farmNameField" readonly
+                            style="font-weight:600; color:var(--accent);">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Flock Name</label>
+                        <input type="text" class="form-input" placeholder="e.g. Flock A-12">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">To Unit Name</label>
+                    <input type="text" class="form-input" placeholder="Receiving unit or cold storage name">
+                </div>
+            </div>
+
+            <!-- Egg Quantity -->
+            <div class="form-panel" style="margin-bottom:20px;">
+                <div class="form-panel-title">Egg Quantity Breakdown</div>
+                <div class="form-panel-sub">Enter count for each egg category in this batch</div>
+                <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px;">
+                    <div class="form-group">
+                        <label class="form-label">Good Egg</label>
+                        <input type="number" class="form-input" value="0" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Table Egg</label>
+                        <input type="number" class="form-input" value="0" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">2nd Table</label>
+                        <input type="number" class="form-input" value="0" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Jumbo Egg</label>
+                        <input type="number" class="form-input" value="0" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Crack Egg</label>
+                        <input type="number" class="form-input" value="0" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Dirty Egg</label>
+                        <input type="number" class="form-input" value="0" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Pullet Egg</label>
+                        <input type="number" class="form-input" value="0" min="0">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Logistics -->
+            <div class="form-panel" style="margin-bottom:20px;">
+                <div class="form-panel-title">Logistics Details</div>
+                <div class="form-panel-sub">Vehicle and personnel for this dispatch</div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+                    <div class="form-group">
+                        <label class="form-label">Manual DC No</label>
+                        <input type="text" class="form-input" placeholder="e.g. DC-2026-0412">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Vehicle Number</label>
+                        <input type="text" class="form-input" placeholder="e.g. TN 09 AB 1234">
+                    </div>
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+                    <div class="form-group">
+                        <label class="form-label">Driver Name</label>
+                        <input type="text" class="form-input" placeholder="Full name of driver">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Supervisor Name</label>
+                        <input type="text" class="form-input" placeholder="Supervising officer name">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div style="display:flex; justify-content:flex-end; gap:10px;">
+                <button class="btn btn-primary" id="genQrBtn">Generate QR</button>
+            </div>
+        </div>
+    </main>
+
+    <!-- QR Modal -->
+    <div class="modal-overlay" id="qrModal">
+        <div class="modal-content" style="text-align:center;">
+            <div class="modal-title">QR Code Generated</div>
+            <div class="modal-sub">Attach this QR to the shipment for dispatch tracking</div>
+
+            <div class="qr-placeholder">
+                <div class="qr-placeholder-inner">
+                    <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+                    <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+                    <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+                    <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+                    <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+                    <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+                    <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+                </div>
+            </div>
+
+            <div style="margin-bottom:20px;">
+                <div style="font-size:0.857rem; color:var(--text-secondary); margin-bottom:4px;">Shipment ID: <strong
+                        style="color:var(--text-primary);">SHP-20260218-001</strong></div>
+                <div style="font-size:0.857rem; color:var(--text-secondary);">Farm: <strong
+                        style="color:var(--text-primary);" id="modalFarmName">FARM MADE F1</strong></div>
+            </div>
+
+            <div style="display:flex; justify-content:center; gap:10px;">
+                <button class="btn btn-primary">Print Slip</button>
+                <button class="btn btn-secondary" id="closeQrBtn">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Farm session
+        var farm = localStorage.getItem('loggedInFarm') || 'FARM MADE F1';
+        document.getElementById('farmBadge').textContent = farm;
+        document.getElementById('avatarBadge').textContent = farm.replace('FARM MADE ', '');
+        document.getElementById('farmNameField').value = farm;
+        document.getElementById('modalFarmName').textContent = farm;
+
+        // QR Modal
+        document.getElementById('genQrBtn').addEventListener('click', function () {
+            document.getElementById('qrModal').classList.add('open');
+        });
+        document.getElementById('closeQrBtn').addEventListener('click', function () {
+            document.getElementById('qrModal').classList.remove('open');
+        });
+        document.getElementById('qrModal').addEventListener('click', function (e) {
+            if (e.target === this) this.classList.remove('open');
+        });
+    </script>
+
+</body>
+
+</html>
